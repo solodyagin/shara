@@ -28,21 +28,14 @@ func main() {
 
 	// Читаем конфигурационный файл
 	cfg := viper.New()
-	cfg.SetDefault("service.name", "shara")                                         // Имя службы
-	cfg.SetDefault("service.displayName", "Shara Service")                          // Отображаемое имя службы
-	cfg.SetDefault("service.description", "Shara Service")                          // Описание службы
-	cfg.SetDefault("server.host", "localhost")                                      // Хост сервера
-	cfg.SetDefault("server.port", 8090)                                             // Порт сервера
-	cfg.SetDefault("storage", "local")                                              // Выбор хранилища: local | minio
-	cfg.SetDefault("storages.local.endpoint", filepath.Join(workingDir, "uploads")) // Путь до директории локального файлового хранилища
-	cfg.SetDefault("storages.minio.endpoint", "myhost.company.local:9000")          // MinIO точка подключения
-	cfg.SetDefault("storages.minio.accessKey", "MwIBRCEEcfS7dOKZ")                  // MinIO access key
-	cfg.SetDefault("storages.minio.secretKey", "oxxQ2HUY1XpOY8SgEqiJR3FG7ZpFWGEL")  // MinIO secret key
-	cfg.SetDefault("storages.minio.bucketName", "shara")                            // MinIO bucket name
-	cfg.SetDefault("storages.minio.region", "us-east-1")                            // MinIO region
-	cfg.SetDefault("storages.minio.secure", false)                                  // MinIO HTTPS
-	cfg.SetDefault("maxUploadSize", 104857600)                                      // Максимальный размер файла в байтах
-	cfg.SetDefault("database", filepath.Join(workingDir, "shara.sqlite"))           // Путь до базы данных SQLite
+	cfg.SetDefault("service.name", "shara")                               // Имя службы
+	cfg.SetDefault("service.display_name", "Shara Service")               // Отображаемое имя службы
+	cfg.SetDefault("service.description", "Shara Service")                // Описание службы
+	cfg.SetDefault("server.host", "localhost")                            // Хост сервера
+	cfg.SetDefault("server.port", 8090)                                   // Порт сервера
+	cfg.SetDefault("uploads_dir", filepath.Join(workingDir, "uploads"))   // Путь до директории локального файлового хранилища
+	cfg.SetDefault("max_upload_size", 104857600)                          // Максимальный размер файла в байтах
+	cfg.SetDefault("database", filepath.Join(workingDir, "shara.sqlite")) // Путь до базы данных SQLite
 
 	cfg.SetConfigName("shara")
 	cfg.SetConfigType("yaml")
@@ -73,7 +66,7 @@ func main() {
 
 	svcConfig := &service.Config{
 		Name:        cfg.GetString("service.name"),
-		DisplayName: cfg.GetString("service.displayName"),
+		DisplayName: cfg.GetString("service.display_name"),
 		Description: cfg.GetString("service.description"),
 		Option:      options,
 	}

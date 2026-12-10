@@ -29,10 +29,10 @@ type ResponseError struct {
 	Msg     string `json:"msg" example:"Error message"`
 }
 
-func SendSuccess(c *gin.Context, msg string, result Result) {
+func Success(c *gin.Context, msg string, result Result) {
 	c.JSON(http.StatusOK, ResponseSuccess{MsgType: MsgTypeSuccess, Msg: msg, Result: result})
 }
 
-func SendError(c *gin.Context, status int, msg string) {
+func Error(c *gin.Context, status int, msg string) {
 	c.AbortWithStatusJSON(status, ResponseError{MsgType: MsgTypeError, Msg: msg})
 }

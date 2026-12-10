@@ -19,9 +19,11 @@ import (
 
 	"github.com/tenrok/filestore"
 	"github.com/tenrok/filestore/remote"
-	"github.com/tenrok/filestore/remote/miniostorage"
+	_ "github.com/tenrok/filestore/remote/s3storage"
 
+	"application/internal/shara/handlers"
 	"application/internal/shara/mode"
+	"application/internal/shara/models"
 	"application/web"
 )
 
@@ -41,33 +43,24 @@ func NewProgram(cfg *viper.Viper) (*Program, error) {
 	}
 
 	// Migrate the schema
-	db.AutoMigrate(&Record{})
+	db.AutoMigrate(&models.Record{})
 
-	p := &Program{}
-	p.cfg = cfg
-	p.db = db
+	p := &Program{
+		cfg: cfg,
+		db:  db,
+	}
 
 	opts := []filestore.HttpFSOption{}
 
-	if p.cfg.GetString("storage") == "minio" {
-		connString := miniostorage.ConnString(miniostorage.Config{
-			Endpoint:    p.cfg.GetString("storages.minio.endpoint"),
-			AccessKeyID: p.cfg.GetString("storages.minio.accessKey"),
-			SecretKey:   p.cfg.GetString("storages.minio.secretKey"),
-			Token:       "",
-			BucketName:  p.cfg.GetString("storages.minio.bucketMame"),
-			Prefix:      "",
-			Region:      p.cfg.GetString("storages.minio.region"),
-			Secure:      p.cfg.GetBool("storages.minio.secure"),
-		})
-		remoteStorage, err := remote.NewStorage(context.Background(), connString)
+	if p.cfg.GetString("remote") != "" {
+		remoteStorage, err := remote.NewStorage(context.Background(), p.cfg.GetString("remote"))
 		if err != nil {
 			return nil, err
 		}
 		opts = append(opts, filestore.WithRemoteStorage(remoteStorage))
 	}
 
-	httpFS, err := filestore.NewHttpFS(p.cfg.GetString("storages.local.endpoint"), opts...)
+	httpFS, err := filestore.NewHttpFS(p.cfg.GetString("uploads_dir"), opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -93,20 +86,18 @@ func NewProgram(cfg *viper.Viper) (*Program, error) {
 		// AllowedHosts:          []string{"example.com", "ssl.example.com"},
 		// SSLRedirect:           true,
 		// SSLHost:               "ssl.example.com",
+		// SSLProxyHeaders:       map[string]string{"X-Forwarded-Proto": "https"},
 		// STSSeconds:            315360000,
 		// STSIncludeSubdomains:  true,
-		FrameDeny:             true,
+		FrameDeny:             true, // Запрещает показывать сайт во фрейме
 		ContentTypeNosniff:    true,
 		BrowserXssFilter:      true,
 		ContentSecurityPolicy: "default-src 'self'",
-		// IENoOpen:              true,
-		// ReferrerPolicy:        "strict-origin-when-cross-origin",
-		// SSLProxyHeaders:       map[string]string{"X-Forwarded-Proto": "https"},
 	}))
 
 	// Обработчики
-	router.POST("/upload", p.HandleUpload())
-	router.GET("/download/:link", p.HandleDownload())
+	router.POST("/upload", handlers.HandleUpload(p))
+	router.GET("/download/:link", handlers.HandleDownload(p))
 
 	p.httpSrv = &http.Server{
 		Handler:      router,
@@ -147,3 +138,7 @@ func (p *Program) Stop(_ service.Service) error {
 	close(p.exit)
 	return nil
 }
+
+func (p *Program) Config() *viper.Viper      { return p.cfg }
+func (p *Program) DB() *gorm.DB              { return p.db }
+func (p *Program) HttpFS() *filestore.HttpFS { return p.httpFS }

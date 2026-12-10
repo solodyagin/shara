@@ -12,7 +12,8 @@
 ### Ignored directories and files ###
 /bin/
 /configs/*
-/uploads/
-!/**/example.*
+/uploads/*
 *.exe
 *.sqlite
+!/**/example.*
+!/**/.gitkeep

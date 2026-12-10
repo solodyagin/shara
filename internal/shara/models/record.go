@@ -1,4 +1,4 @@
-package program
+package models
 
 import (
 	"crypto/rand"

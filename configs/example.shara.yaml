@@ -1,24 +1,14 @@
 service:
   name: shara
-  displayName: Shara Service
+  display_name: Shara Service
   description: Shara Service
 
 server:
   host: localhost
   port: 8090
 
-storage: local
+uploads_dir: ./uploads
 
-storages:
-  local:
-    endpoint: uploads
+remote: s3://Z8nCZCacYXUXUmd3:QlhcyMq2nLWotjGkzd3BiyC1igeYWPAE@server.company.local:9000/shara?secure=false
 
-  minio:
-    endpoint: minio.company.local:9000
-    accessKey: Z8nCZCacYXUXUmd3
-    secretKey: QlhcyMq2nLWotjGkzd3BiyC1igeYWPAE
-    bucketName: shara
-    region: us-east-1
-    secure: false
-
-maxUploadSize: 104857600
+max_upload_size: 104857600
